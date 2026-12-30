@@ -64,6 +64,15 @@ func init() {
 	siteLoaded = false
 }
 
+// Reset clears cached site and generator configuration so another root can be loaded.
+func Reset() {
+	siteLoaded = false
+	genLoded = false
+	cfg = GenDefault
+	SiteConfig = Site{}
+	_ = mergo.Merge(&SiteConfig, SiteDefault)
+}
+
 // LoadSite loading the site config
 func LoadSite(rootFolder string) Site {
 	if siteLoaded {

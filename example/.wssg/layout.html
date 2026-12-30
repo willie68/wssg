@@ -38,7 +38,7 @@
   <header id="top">
     <div style="height: 160px;">
       <div style="float:left;height:160px;bottom: 0px;margin-left: 8px; text-align: left;">
-        <p style="font-family: {{.site.UserProperties.font}};font-size:40px; margin-top:16px"><a href="/index.html"><img style="vertical-align: middle;margin-right:16px;" src="/images/logo.png" width="80px">{{ .site.Title}}</a></p>
+        <p style="font-family: {{.site.UserProperties.font}};font-size:40px; margin-top:16px"><a href="{{sitePath "/index.html"}}"><img style="vertical-align: middle;margin-right:16px;" src="{{sitePath "/images/logo.png"}}" width="80px">{{ .site.Title}}</a></p>
         <p style="font-family: {{.site.UserProperties.font}};font-size:22px;">{{ .site.Description}}</p>
       </div>
       {{$pagename := .page.Name}}
@@ -67,7 +67,7 @@
   </div>
     <footer>
       <div style="bottom:0px; text-align: center;">
-        {{range .site.UserProperties.socialmedia}} <a href="{{.url}}" target="_blank"><img src="{{.icon}}" width="42px"></a>{{end}}
+        {{range .site.UserProperties.socialmedia}} <a href="{{.url}}" target="_blank"><img src="{{sitePath .icon}}" width="42px"></a>{{end}}
         <p style="font-family: {{.site.UserProperties.font}};font-size:24px;">
           <a href="{{.site.UserProperties.webcontact.url}}">{{.site.UserProperties.webcontact.title}}</a>
         </p>

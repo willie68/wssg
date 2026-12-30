@@ -11,7 +11,7 @@ import (
 
 	"dario.cat/mergo"
 	"github.com/adrg/frontmatter"
-	"github.com/samber/do"
+	"github.com/samber/do/v2"
 	"github.com/stretchr/objx"
 	"github.com/willie68/wssg/internal/config"
 	"github.com/willie68/wssg/internal/interfaces"
@@ -72,7 +72,11 @@ func New(rootFolder string, force bool, gs ...Option) Generator {
 		gf(&g)
 	}
 	g.init()
-	do.ProvideValue[interfaces.Generator](nil, &g)
+	if _, err := do.Invoke[interfaces.Generator](do.DefaultRootScope); err != nil {
+		do.ProvideValue[interfaces.Generator](do.DefaultRootScope, &g)
+	} else {
+		do.OverrideValue[interfaces.Generator](do.DefaultRootScope, &g)
+	}
 	return g
 }
 
@@ -81,7 +85,8 @@ func (g *Generator) init() {
 	g.siteConfig = config.LoadSite(g.rootFolder)
 	g.config = config.LoadGenConfig(g.rootFolder)
 	if g.autoreload {
-		g.config.Autoreload = templates.AutoreloadJS
+		refresh := config.JoinBasepath(g.config.Basepath, "_refresh")
+		g.config.Autoreload = strings.Replace(templates.AutoreloadJS, "/_refresh", refresh, 1)
 	}
 	g.pages = make([]model.Page, 0)
 	g.config.Force = g.force
@@ -245,7 +250,7 @@ func (g *Generator) registerPage(section string, path string, info os.FileInfo) 
 		DestFolder:   dstFolder,
 	}
 	pg = g.pageURLPath(pg)
-	proc := do.MustInvokeNamed[processor.Processor](nil, pg.Processor)
+	proc := do.MustInvokeNamed[processor.Processor](do.DefaultRootScope, pg.Processor)
 	if proc == nil {
 		return fmt.Errorf("Processor with name \"%s\" not registered", pg.Processor)
 	}
@@ -259,10 +264,10 @@ func (g *Generator) registerPage(section string, path string, info os.FileInfo) 
 
 func (g *Generator) pageURLPath(pg *model.Page) *model.Page {
 	if pg.Section == "" || pg.Section == rootSection {
-		pg.URLPath = fmt.Sprintf("%s%s.html", g.config.Basepath, pg.Name)
+		pg.URLPath = config.JoinBasepath(g.config.Basepath, pg.Name+".html")
 		return pg
 	}
-	pg.URLPath = fmt.Sprintf("%s%s/%s.html", g.config.Basepath, pg.Section, pg.Name)
+	pg.URLPath = config.JoinBasepath(g.config.Basepath, pg.Section+"/"+pg.Name+".html")
 	return pg
 }
 
@@ -296,7 +301,7 @@ func (g *Generator) processPage(pg model.Page) error {
 	}
 	pg.Cnf["cbanner"] = banner
 
-	proc := do.MustInvokeNamed[processor.Processor](nil, pg.Processor)
+	proc := do.MustInvokeNamed[processor.Processor](do.DefaultRootScope, pg.Processor)
 	if proc == nil {
 		return fmt.Errorf("Processor with name \"%s\" not registered", pg.Processor)
 	}
@@ -409,15 +414,23 @@ func (g *Generator) G2Section(gm objx.Map) config.Section {
 
 func (g *Generator) sectionURLPath(name string) string {
 	if name == "" || name == rootSection {
-		return g.config.Basepath
+		return config.NormalizeBasepath(g.config.Basepath)
 	}
-	url := fmt.Sprintf("/%s%s/", g.config.Basepath, name)
-	return url
+	return config.JoinBasepath(g.config.Basepath, name+"/")
+}
+
+func (g *Generator) templateFuncs() template.FuncMap {
+	base := g.config.Basepath
+	return template.FuncMap{
+		"sitePath": func(path string) string {
+			return config.JoinSitePath(base, path)
+		},
+	}
 }
 
 func (g *Generator) mergeHTML(layout string, cnf objx.Map) ([]byte, error) {
 	// merge html template
-	tmpl, err := template.New("htmltemplate").Parse(layout)
+	tmpl, err := template.New("htmltemplate").Funcs(g.templateFuncs()).Parse(layout)
 	if err != nil {
 		return nil, err
 	}
@@ -427,7 +440,7 @@ func (g *Generator) mergeHTML(layout string, cnf objx.Map) ([]byte, error) {
 		return nil, err
 	}
 	// merge resulting html
-	tmpl, err = template.New("htmlpage").Parse(bb.String())
+	tmpl, err = template.New("htmlpage").Funcs(g.templateFuncs()).Parse(bb.String())
 	if err != nil {
 		return nil, err
 	}

@@ -38,7 +38,7 @@
   <header id="top">
     <div style="height: 120px;">
       <div style="float:left;height:80px;bottom: 0px;margin-left: 8px;">
-        <p style="font-family: {{.site.UserProperties.font}};font-size:36px;"><a href="/index.html">{{ .site.Title}}</a></p>
+        <p style="font-family: {{.site.UserProperties.font}};font-size:36px;"><a href="{{sitePath "/index.html"}}">{{ .site.Title}}</a></p>
 		<p style="font-family: {{.site.UserProperties.font}};font-size:22px;">{{ .site.Description}}</p>
       </div>
       {{$pagename := .page.Name}}

@@ -20,7 +20,7 @@ import (
 	"github.com/anthonynsimon/bild/transform"
 	"github.com/rwcarlsen/goexif/exif"
 	"github.com/rwcarlsen/goexif/tiff"
-	"github.com/samber/do"
+	"github.com/samber/do/v2"
 	"github.com/stretchr/objx"
 	"github.com/willie68/wssg/internal/config"
 	"github.com/willie68/wssg/internal/logging"
@@ -75,7 +75,7 @@ type img struct {
 
 func init() {
 	proc := New()
-	do.ProvideNamedValue[processor.Processor](nil, proc.Name(), proc)
+	do.ProvideNamedValue[processor.Processor](do.DefaultRootScope, proc.Name(), proc)
 }
 
 // New creating a new gallery processor

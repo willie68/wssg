@@ -45,6 +45,7 @@ type Logger struct {
 	gelfActive bool
 	c          *golf.Client
 	l          *golf.Logger
+	fileOut    *lumberjack.Logger
 }
 
 // Root to use for all logging
@@ -91,13 +92,14 @@ func (s *Logger) output() {
 	if s.Filename == "" {
 		w = os.Stdout
 	} else {
-		w = io.MultiWriter(&lumberjack.Logger{
+		s.fileOut = &lumberjack.Logger{
 			Filename:   s.Filename,
 			MaxSize:    100, // megabytes
 			MaxBackups: 3,
 			MaxAge:     28,    // days
 			Compress:   false, // disabled by default
-		}, os.Stdout)
+		}
+		w = io.MultiWriter(s.fileOut, os.Stdout)
 	}
 	log.SetOutput(w)
 }
@@ -292,12 +294,19 @@ func (s *Logger) IsFatal() bool {
 }
 
 // format the central format method
-func (s *Logger) format(format string, v ...any) string {
-	return fmt.Sprintf("%s: %s", s.name, fmt.Sprintf(format, v...))
+func (s *Logger) format(msg string, v ...any) string {
+	if len(v) > 0 {
+		msg = fmt.Sprintf(msg, v...)
+	}
+	return fmt.Sprintf("%s: %s", s.name, msg)
 }
 
 // Close this logging client
 func (s *Logger) Close() {
+	if s.fileOut != nil {
+		_ = s.fileOut.Close()
+		s.fileOut = nil
+	}
 	if s.gelfActive && s.name == Root.name {
 		_ = s.c.Close()
 	}

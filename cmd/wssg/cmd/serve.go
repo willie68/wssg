@@ -1,5 +1,5 @@
 /*
-Copyright © 2023 NAME HERE <EMAIL ADDRESS>
+Copyright © 2023 Wilfried Klaas <w.klaas@gmx.de>
 */
 package cmd
 
@@ -17,7 +17,7 @@ var serveCmd = &cobra.Command{
 	Long:  `auto generate, watch and start a http server on port 8080`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		force, _ := cmd.Flags().GetBool("force")
-		clear, _ := cmd.Flags().GetBool("force")
+		clear, _ := cmd.Flags().GetBool("clear")
 		return Serve(rootFolder, force, clear)
 	},
 }

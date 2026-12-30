@@ -47,6 +47,41 @@ func init() {
 	cfg = GenDefault
 }
 
+// NormalizeBasepath returns a URL prefix that always starts and ends with /.
+// An empty value becomes /.
+func NormalizeBasepath(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" || path == "/" {
+		return "/"
+	}
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	if !strings.HasSuffix(path, "/") {
+		path += "/"
+	}
+	return path
+}
+
+// JoinBasepath appends elem to a normalized base path.
+func JoinBasepath(base, elem string) string {
+	base = NormalizeBasepath(base)
+	elem = strings.TrimPrefix(elem, "/")
+	return base + elem
+}
+
+// JoinSitePath prefixes a site asset or page path with the base path.
+// Absolute URLs and mailto links are returned unchanged.
+func JoinSitePath(base, path string) string {
+	if path == "" {
+		return NormalizeBasepath(base)
+	}
+	if strings.Contains(path, "://") || strings.HasPrefix(path, "mailto:") {
+		return path
+	}
+	return JoinBasepath(base, path)
+}
+
 // LoadGenConfig loading the generator config from the site
 func LoadGenConfig(rootFolder string) Generate {
 	if genLoded {
@@ -55,6 +90,7 @@ func LoadGenConfig(rootFolder string) Generate {
 	fd := filepath.Join(rootFolder, WssgFolder, GenerateFile)
 	if _, err := os.Stat(fd); err != nil {
 		if os.IsNotExist(err) {
+			cfg.Basepath = NormalizeBasepath(cfg.Basepath)
 			return cfg
 		}
 		log.Errorf("site config: %v", err)
@@ -69,12 +105,7 @@ func LoadGenConfig(rootFolder string) Generate {
 		log.Errorf("can't read generator config: %v", err)
 		os.Exit(-1)
 	}
-	siteLoaded = true
-	if cfg.Basepath == "" {
-		cfg.Basepath = "/"
-	}
-	if len(cfg.Basepath) > 1 && !strings.HasSuffix(cfg.Basepath, "/") {
-		cfg.Basepath = cfg.Basepath + "/"
-	}
+	genLoded = true
+	cfg.Basepath = NormalizeBasepath(cfg.Basepath)
 	return cfg
 }

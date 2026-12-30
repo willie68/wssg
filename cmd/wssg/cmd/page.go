@@ -1,5 +1,5 @@
 /*
-Copyright © 2023 NAME HERE <EMAIL ADDRESS>
+Copyright © 2023 Wilfried Klaas <w.klaas@gmx.de>
 */
 package cmd
 
@@ -16,7 +16,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/adrg/frontmatter"
-	"github.com/samber/do"
+	"github.com/samber/do/v2"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/objx"
 	"github.com/willie68/wssg/internal/config"
@@ -89,7 +89,7 @@ func CreatePage(rootFolder string, name string, processorName string, force bool
 
 	// Front matters extract page config
 	var pageConfig objx.Map
-	proc := do.MustInvokeNamed[processor.Processor](nil, processorName)
+	proc := do.MustInvokeNamed[processor.Processor](do.DefaultRootScope, processorName)
 	if proc == nil {
 		return fmt.Errorf("unknown processor with name: %s", processorName)
 	}

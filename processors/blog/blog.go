@@ -17,7 +17,7 @@ import (
 
 	"github.com/adrg/frontmatter"
 	"github.com/goodsign/monday"
-	"github.com/samber/do"
+	"github.com/samber/do/v2"
 	"github.com/stretchr/objx"
 	"github.com/willie68/wssg/internal/interfaces"
 	"github.com/willie68/wssg/internal/model"
@@ -47,7 +47,7 @@ type Processor struct {
 
 func init() {
 	proc := New()
-	do.ProvideNamedValue[processor.Processor](nil, proc.Name(), proc)
+	do.ProvideNamedValue[processor.Processor](do.DefaultRootScope, proc.Name(), proc)
 }
 
 // New create a new plain processor
@@ -291,7 +291,7 @@ func (p *Processor) savePage(content []byte, pc int, ress []string, pg model.Pag
 	pg.Cnf["blogentries"] = bb.String()
 
 	// converting the md page to html
-	md2html := do.MustInvokeNamed[processor.Processor](nil, "markdown")
+	md2html := do.MustInvokeNamed[processor.Processor](do.DefaultRootScope, "markdown")
 	res, err := md2html.CreateBody(content, pg)
 	if err != nil {
 		return err
@@ -300,6 +300,6 @@ func (p *Processor) savePage(content []byte, pc int, ress []string, pg model.Pag
 	pg.Cnf["body"] = res.Body
 
 	// generate the final html page
-	gen := do.MustInvoke[interfaces.Generator](nil)
+	gen := do.MustInvoke[interfaces.Generator](do.DefaultRootScope)
 	return gen.RenderHTML(p.HTMLTemplateName(), pg)
 }

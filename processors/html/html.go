@@ -3,7 +3,7 @@ package html
 import (
 	"fmt"
 
-	"github.com/samber/do"
+	"github.com/samber/do/v2"
 	"github.com/stretchr/objx"
 	"github.com/willie68/wssg/internal/model"
 	"github.com/willie68/wssg/processors/processor"
@@ -15,7 +15,7 @@ type Processor struct {
 
 func init() {
 	proc := New()
-	do.ProvideNamedValue[processor.Processor](nil, proc.Name(), proc)
+	do.ProvideNamedValue[processor.Processor](do.DefaultRootScope, proc.Name(), proc)
 }
 
 // New create a new plain processor

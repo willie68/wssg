@@ -1,5 +1,6 @@
 output: ./.wssg/output
-procmime: 
+basepath: /
+procmime:
   text/html: plain
   text/markdown: markdown
   text/text: plain

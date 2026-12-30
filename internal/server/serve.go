@@ -120,20 +120,18 @@ func (s *Server) generate(name string) {
 	s.sy.Unlock()
 }
 
-// Serve starting the http server serving the files
-func (s *Server) Serve() error {
+func (s *Server) routes() *http.ServeMux {
 	server := http.NewServeMux()
-
-	err := s.StartWatcher()
-	if err != nil {
-		return err
-	}
-	defer s.watcher.Close()
-
 	fileServer := http.FileServer(http.Dir(s.output))
-	rootpath := fmt.Sprintf("/%s", s.gen.GenConfig().Basepath)
-	server.Handle(rootpath, http.StripPrefix(rootpath, fileServer))
-	server.HandleFunc("/_refresh", func(w http.ResponseWriter, r *http.Request) {
+	basepath := config.NormalizeBasepath(s.gen.GenConfig().Basepath)
+	prefix := strings.TrimSuffix(basepath, "/")
+	if prefix == "" {
+		server.Handle("/", fileServer)
+	} else {
+		server.Handle(prefix+"/", http.StripPrefix(prefix, fileServer))
+	}
+	refreshPath := config.JoinBasepath(basepath, "_refresh")
+	server.HandleFunc(refreshPath, func(w http.ResponseWriter, r *http.Request) {
 		refresh := struct {
 			Refresh bool `json:"refresh"`
 		}{
@@ -158,13 +156,24 @@ func (s *Server) Serve() error {
 			s.log.Errorf("error output refresh: %v", err)
 		}
 	})
-	url := fmt.Sprintf("http://localhost:8080/%sindex.html", s.gen.GenConfig().Basepath)
+	return server
+}
+
+// Serve starting the http server serving the files
+func (s *Server) Serve() error {
+	err := s.StartWatcher()
+	if err != nil {
+		return err
+	}
+	defer s.watcher.Close()
+
+	url := "http://localhost:8080" + config.JoinBasepath(s.gen.GenConfig().Basepath, "index.html")
 	s.log.Infof("start serving site. use %s for the result. Stopping server with ctrl+c.", url)
 	err = open(url)
 	if err != nil {
 		return err
 	}
-	return http.ListenAndServe(":8080", server)
+	return http.ListenAndServe(":8080", s.routes())
 }
 
 func open(url string) error {

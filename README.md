@@ -89,7 +89,20 @@ cookiebanner:
  text: ''
 ```
 
-Die Eigenschaften sind eigentlich selbsterklärend. Alle Eigenschaften stehen auf jeder Seite zur Verfügung und können auch von jeder Seite überschrieben werden. Zusätzlich sind diese auch unter dem Bereich "site" (nicht überschreibbar) zugreifbar. 
+Die Eigenschaften sind eigentlich selbsterklärend. Alle Eigenschaften stehen auf jeder Seite zur Verfügung und können auch von jeder Seite überschrieben werden. Zusätzlich sind diese auch unter dem Bereich "site" (nicht überschreibbar) zugreifbar.
+
+# Generate Einstellungen
+
+In `.wssg/generate.yaml` steuert `basepath` den URL-Prefix, wenn die Seite nicht im Root der Domain liegt.
+
+```yaml
+output: ./.wssg/output
+basepath: /
+```
+
+`basepath` darf fehlen. Dann gilt `/`. Für eine Auslieferung unter `https://example.com/demo/` setzt man `basepath: /demo/`. wssg ergänzt fehlende führende und abschließende Schrägstriche. Die erzeugten Navigationslinks, der lokale Server und `{{sitePath "/index.html"}}` im Layout verwenden diesen Prefix. Relative Links wie Gallery-Bilder bleiben unverändert.
+
+`{{sitePath "/images/logo.png"}}` setzt absolute Site-Pfade auf den Basepath. Externe URLs und `mailto:` bleiben unverändert.
 
 ### Besonderheiten
 
@@ -319,7 +332,7 @@ cookiebanner:
  text: 'Diese Seite verwendet Cookies.'
 ```
 
-In Text sollte dann ein emhr oder weniger sinnvoller Text stehen. Dieser wird in einem Bereich am Ende der Seite angezeigt. Mehr könnt ihr [hier](https://www.conductor.com/de/academy/glossar/cookies/) dazu finden. Ich verwende im Standard diese kleine Bibliothek zur Verwaltung und Anzeige: https://github.com/dobarkod/cookie-banner Der Banner wir nur beim ersten Besuch der Seite angezeigt.
+In Text sollte dann ein emhr oder weniger sinnvoller Text stehen. Dieser wird in einem Bereich am Ende der Seite angezeigt. Mehr könnt ihr [hier](https://www.conductor.com/de/academy/glossar/cookies/) dazu finden. Ich verwende im Standard diese kleine Bibliothek zur Verwaltung und Anzeige: https://github.com/dobarkod/cookie-banner (MIT, Copyright (C) 2013-2015 Good Code and Cookie Banner contributors). Der Banner wir nur beim ersten Besuch der Seite angezeigt.
 Wie das genau aussieht, kann im Example angesehen werden. 
 In jeder Seite wird dabei folgendes Template verwendet:
 
@@ -432,6 +445,27 @@ docker run --name mein-image -p 9080:80 -d mein-image-httpd
 ```
 
 Nach dem Build und Startprozess hast du nun einen neuen Container mit deiner Webseite laufen. Diesen kannst du jetzt unter `http://localhost:9080` erreichen.
+
+# Lizenz
+
+wssg steht unter der MIT-Lizenz, siehe `LICENSE`.
+
+Die Lizenztexte der Go-Abhängigkeiten und von cookie-banner liegen in `THIRD_PARTY_LICENSES`. Apache-NOTICE-Texte stehen in `NOTICE`. Release-Archive enthalten diese Dateien.
+
+Die Beispiel-Galeriebilder stammen von Unsplash. Quellen stehen in `example/images/readme.txt`.
+
+# Release
+
+GoReleaser und GitHub Actions:
+
+- Konfiguration: `.goreleaser.yaml`
+- Workflow: `.github/workflows/release.yml`
+- Trigger: Tag `v*` pushen, z. B. `v0.1.21`
+
+```bash
+git tag v0.1.21
+git push origin v0.1.21
+```
 
 # Anhang
 
