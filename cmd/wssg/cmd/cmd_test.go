@@ -1,8 +1,11 @@
 package cmd
 
 import (
+	"bytes"
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -107,8 +110,29 @@ func TestGenerateCommand(t *testing.T) {
 
 func TestVersionAndExecute(t *testing.T) {
 	CmdVersion = *config.NewVersion().WithVersion("test").WithCommit("c").WithDate("d")
-	rootCmd.SetArgs([]string{"version"})
-	if err := Execute(); err != nil {
-		t.Fatalf("version: %v", err)
+	old := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = w
+	rootCmd.SetArgs([]string{"--skip-update-check", "version"})
+	execErr := Execute()
+	_ = w.Close()
+	os.Stdout = old
+	if execErr != nil {
+		t.Fatalf("version: %v", execErr)
+	}
+	var buf bytes.Buffer
+	if _, err := io.Copy(&buf, r); err != nil {
+		t.Fatal(err)
+	}
+	_ = r.Close()
+	out := buf.String()
+	if !strings.Contains(out, "Version: test, c, builded d") {
+		t.Fatalf("version output = %q", out)
+	}
+	if !strings.Contains(out, "License: MIT (see LICENSE)") {
+		t.Fatalf("missing license hint: %q", out)
 	}
 }

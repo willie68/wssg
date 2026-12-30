@@ -21,10 +21,15 @@ var (
 			if verbose {
 				logging.Root.SetLevel(logging.Debug)
 			}
+			if skipUpdateCheck {
+				return
+			}
+			checkForUpdate()
 		},
 	}
-	rootFolder string
-	verbose    bool
+	rootFolder      string
+	verbose         bool
+	skipUpdateCheck bool
 )
 
 // Execute adds all child commands to the root command and sets flags appropriately.
@@ -44,6 +49,7 @@ func init() {
 
 	rootCmd.PersistentFlags().StringVarP(&rootFolder, "root", "r", "./", "root folder of your website")
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "verbose output")
+	rootCmd.PersistentFlags().BoolVar(&skipUpdateCheck, "skip-update-check", false, "Skip the GitHub update check at startup")
 
 	// Cobra also supports local flags, which will only run
 	// when this action is called directly.

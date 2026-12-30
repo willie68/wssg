@@ -23,6 +23,9 @@ var (
 		Run: func(cmd *cobra.Command, args []string) {
 			fmt.Printf("wssg: %s \r\n", os.Args[0])
 			fmt.Printf("Version: %s, %s, builded %s \r\n", CmdVersion.Version(), CmdVersion.Commit(), CmdVersion.Date())
+			fmt.Println("Willie's Static Site Generator")
+			fmt.Println("https://github.com/willie68/wssg")
+			fmt.Println("License: MIT (see LICENSE)")
 		},
 	}
 )

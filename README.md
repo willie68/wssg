@@ -28,7 +28,7 @@ Lade die passende [Release-Version](https://github.com/willie68/wssg/releases) u
 
 Unter Windows heißt die Datei `wssg.exe`. Unter Linux und macOS muss das Binary ausführbar sein (`chmod +x wssg`).
 
-Zum Testen, ob alles funktioniert, gib einfach `wssg version` ein.
+Zum Testen, ob alles funktioniert, gib einfach `wssg version` ein. Die Ausgabe enthält Version, einen Kurztext und den Hinweis `License: MIT (see LICENSE)`.
 
 ## via Go
 
@@ -122,6 +122,7 @@ Globale Flags, gültig für alle Befehle:
 | --- | --- |
 | `-r`, `--root` | Site-Root, Default `./` |
 | `-v`, `--verbose` | ausführliche Ausgabe |
+| `--skip-update-check` | GitHub-Update-Check beim Start überspringen |
 | `-h`, `--help` | Hilfe zum aktuellen Befehl |
 
 ## Befehle
@@ -133,8 +134,27 @@ Globale Flags, gültig für alle Befehle:
 | `wssg serve` | Site erzeugen, beobachten und auf Port 8080 ausliefern |
 | `wssg new section <name>` | neuen Bereich anlegen |
 | `wssg new page [name]` | neue Markdown-Seite anlegen |
-| `wssg version` | Version anzeigen |
+| `wssg version` | Version, Kurzinfo und Lizenzhinweis anzeigen |
 | `wssg help` | Hilfe anzeigen |
+
+## Version
+
+```bash
+wssg version
+```
+
+Die Ausgabe enthält den Programmpfad, Version, Commit und Build-Datum, den Kurztext `Willie's Static Site Generator`, die Projekt-URL und den Hinweis `License: MIT (see LICENSE)`.
+
+## Update Check
+
+Beim Start prüft wssg auf GitHub, ob eine neuere Release existiert. Ist eine neuere Version da, erscheint ein Hinweis mit Link zur Release-Seite.
+
+Schlägt die Prüfung fehl, läuft der Befehl ohne Meldung weiter. Lokale `dev`-Builds überspringen die Prüfung. Mit `--skip-update-check` lässt sich die Prüfung ebenfalls abschalten:
+
+```bash
+wssg --skip-update-check version
+wssg generate --skip-update-check
+```
 
 ## Flags der Befehle
 
@@ -614,11 +634,11 @@ GoReleaser und GitHub Actions:
 
 - Konfiguration: `.goreleaser.yaml`
 - Workflow: `.github/workflows/release.yml`
-- Trigger: Tag `v*` pushen, zum Beispiel `v0.1.21`
+- Trigger: Tag `v*` pushen, zum Beispiel `v0.1.22`
 
 ```bash
-git tag v0.1.21
-git push origin v0.1.21
+git tag v0.1.22
+git push origin v0.1.22
 ```
 
 # Anhang
