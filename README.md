@@ -6,64 +6,158 @@ Willie's Static Site Generator
 
 Darum. Ich finde jeder Programmierer sollte so ein paar Sachen mal programmiert haben. Hello World, Sortieralgorithmus, Datenbank, Website Generator. Letzterer fehlte mir noch.
 
-Und da ich gerade eine einfache Seite für einen Freund bauen sollte, die er später auch selber pflegen kann, kam ich auf diese Idee. Natürlich habe ich erst andere Generatoren ausprobiert. Ganz viele waren vor allem für ein Thema Blogs, Blogs und nochmal Blogs. Aber ich wollte keinen Blog, ich wollte einfach ein paar einfache Seiten am besten als markdown mit ein paar Bildern, mehr nicht. Ich wollte keine neue Verzeichnisstruktur lernen, einfach ein Verzeichnis erzeugen, Dateien reinlegen, oder noch besser nur editieren, weil die Dateien schon da sind. Evtl. noch das Layout anpassen und schon hat man seine statische Seite.  
+Und da ich gerade eine einfache Seite für einen Freund bauen sollte, die er später auch selber pflegen kann, kam ich auf diese Idee. Natürlich habe ich erst andere Generatoren ausprobiert. Ganz viele waren vor allem für ein Thema Blogs, Blogs und nochmal Blogs. Aber ich wollte keinen Blog, ich wollte einfach ein paar einfache Seiten am besten als Markdown mit ein paar Bildern, mehr nicht. Ich wollte keine neue Verzeichnisstruktur lernen, einfach ein Verzeichnis erzeugen, Dateien reinlegen, oder noch besser nur editieren, weil die Dateien schon da sind. Evtl. noch das Layout anpassen und schon hat man seine statische Seite.
 
 # Basis
 
-wssg ist ein kleiner feiner Websitegenerator mit folgenden Features (wenn er denn fertig ist, und was ist schon fertig...)
+wssg ist ein kleiner Websitegenerator mit folgenden Features:
 
-- Basis sind Markdown-Dateien, evtl. auch HTML
-- automatische Indexerstellung
-- eingebauter WebServer zum besseren Testen der Site
-- austauschbare Template Engine
+- Basis sind Markdown-Dateien, dazu HTML-Dateien
+- automatische Navigation aus Seiten und Bereichen
+- eingebauter Webserver zum Testen der Site, mit automatischem Neuladen im Browser
+- austauschbares HTML-Layout (`layout.html`) auf Basis von Go-Templates
+- Prozessoren für Markdown, HTML, Galerie und Blog
 
 # Installation
 
-wssg ist ein typisches Copy/Run Programm, deswegen auch in Golang geschrieben. Es kann aber auch mithilfe von Golang installiert werden. 
+wssg ist ein typisches Copy/Run-Programm und deshalb in Go geschrieben. Es kann auch mit Go installiert werden.
 
 ## Copy/Run
 
-Nimm einfach die richtige Release Version und kopiere sie in ein Verzeichnis, dass bereits in deinem Pfad vorhanden ist. Oder kopiere das Binary in das root der neuen Site. 
+Lade die passende [Release-Version](https://github.com/willie68/wssg/releases) und kopiere das Binary in ein Verzeichnis, das bereits im Pfad liegt. Alternativ kopierst du das Binary ins Root der neuen Site.
 
-Zum Testen ob alles funktioniert gibt einfach `wssg version` ein.
+Unter Windows heißt die Datei `wssg.exe`. Unter Linux und macOS muss das Binary ausführbar sein (`chmod +x wssg`).
 
-## via Golang
+Zum Testen, ob alles funktioniert, gib einfach `wssg version` ein.
 
-`go install github.com/willie68/wssg`
+## via Go
+
+Außerhalb des Projektverzeichnisses:
+
+```bash
+go install github.com/willie68/wssg@latest
+```
+
+Im ausgecheckten Repository reicht:
+
+```bash
+go install .
+```
 
 # Quickstart
 
-Für den schnellen Start mit dem `wssg` wird zunächst eine [Installation](#Installation) vorausgesetzt.
+Für den schnellen Start mit `wssg` wird zunächst eine [Installation](#installation) vorausgesetzt.
 
-Als erstes erzeugen wir uns eine neue Site. 
+Als erstes erzeugen wir eine neue Site:
 
-`wssg init ./<sitename>`
+```bash
+wssg init ./<sitename>
+```
 
-Jetzt wird automatisch ein Verzeichnis mit dem Namen <sitename> erzeugt und dort dann alle wichtigen Konfiguration erzeugt. Auch die erste Seite (index.md) wird direkt mit erzeugt.
+Jetzt wird automatisch ein Verzeichnis mit dem Namen `<sitename>` erzeugt und dort die Konfiguration angelegt. Auch die erste Seite (`index.md`) entsteht dabei. Das Zielverzeichnis muss leer sein, sonst bricht `init` ab. Mit `-f` / `--force` darf das Verzeichnis schon Dateien enthalten; vorhandene Konfiguration kann dabei überschrieben werden.
 
-Wechsele in das neu erzeugt Verzeichnis.
+Wechsle in das neu erzeugte Verzeichnis:
 
-`cd <sitename>`
+```bash
+cd <sitename>
+wssg generate
+```
 
-`wssg generate`  generiert nun die Website. Das Ergebnis landet automatisch im Ordner `.wssg/output`
+`wssg generate` erzeugt die Website. Das Ergebnis landet im Ordner `.wssg/output`.
 
-MIt `wssg serve` startest du den internen Webserver. Dieser generiert zunächst deine Seite und startet dann automatisch deinen Browser. Jetzt kannst du das Ergebnis direkt im Browser betrachten. Oder du rufst selber die generierte Webseite auf 
+Mit `wssg serve` startest du den internen Webserver. Dieser generiert zuerst die Seite und öffnet dann den Browser. Die Site liegt unter:
 
-http://localhost:8080/ 
+http://localhost:8080/
 
-Während der Webserver läuft, kannst du nun deine Webseite bearbeiten. Jede Änderung wird automatisch vom `wssg` registriert und die Seiten entsprechend upgedated. Der Browser aktualisiert sich im Sekundentakt selber. Im Ordner `.wssg` werden Änderungen an `siteconfig.yaml` und `generate.yaml` **nicht** automatisch berücksichtigt. Änderungen an der `layout.html` werden jedoch berücksichtigt. Das Löschen des `output` Ordners, wo die generierten Daten abgelegt werden, triggert eine komplette neue Generierung.
+Der Port ist fest auf 8080 eingestellt. Bei gesetztem `basepath` öffnet der Server die Site unter diesem Prefix, zum Beispiel `http://localhost:8080/demo/index.html`.
+
+Während der Webserver läuft, kannst du die Website bearbeiten. Speichern einer beobachteten Datei löst eine neue Generierung aus. Der Browser fragt im Sekundentakt nach und lädt die Seite neu. Änderungen an `siteconfig.yaml` und `generate.yaml` greifen erst nach einem Neustart von `serve`. Änderungen an `layout.html` und an `section.yaml` werden beim nächsten Lauf berücksichtigt. Das Löschen des `output`-Ordners startet ebenfalls eine neue Generierung.
+
+Neue oder gelöschte Quellseiten erkennt `serve` nicht immer zuverlässig. In dem Fall die Datei noch einmal speichern, `output` löschen oder `serve` neu starten.
+
+Befehle erwarten standardmäßig das aktuelle Verzeichnis als Site-Root. Mit `-r` / `--root` kann ein anderer Ordner angegeben werden.
 
 # Aufbau
 
-Das Programm ist für folgende Struktur am besten geeignet. Die erste Ebene (Root) ist quasi der Startpunkt. Dort muss für den Start eine index.md erstellt werden. Diese wird automatisch beim `wssg init` angelegt. Hier können dann weitere Seiten (pages) hinzugefügt werden. Zusätzliche Dateien, wie z.B. Bilder, Stylesheets, JS usw. können sowohl in den Rootordner wie auch in weiteren Unterordnern abgelegt werden. Unterordner können dann einfach per relativer Angabe referenziert werden. 
+Das Programm ist für folgende Struktur gedacht. Die erste Ebene (Root) ist der Startpunkt. Dort muss eine `index.md` liegen. Diese wird automatisch bei `wssg init` angelegt. Weitere Seiten können im Root oder in Bereichen liegen.
 
-Möchte man einen neuen Bereich (section) mit verschiedene Seiten anlegen, kann man das mit `wssg new section <name>` machen. Dabei wird nun, ebenso wie im root Ordner, ein Unterverzeichnis .wssg mit den Einstellungen für diesen Bereich erstellt.  
+Zusätzliche Dateien wie Bilder, Stylesheets oder JavaScript können im Root und in Unterordnern liegen. Beim Generieren werden sie in dieselbe relative Struktur nach `.wssg/output` kopiert. Dateien und Ordner, deren Name mit `.` oder `_` beginnt, ignoriert der Generator. Deshalb liegen Hilfsdateien wie `_content.yaml` oder `_index.props` außerhalb der veröffentlichten Seiten.
+
+Ein neuer Bereich (Section) entsteht mit:
+
+```bash
+wssg new section <name>
+```
+
+Dabei wird ein Unterverzeichnis mit diesem Namen angelegt, darin `.wssg/section.yaml` und eine `index.md`. Weitere Seiten in einem Bereich:
+
+```bash
+wssg new page <bereich>/<seitenname>
+```
+
+Eine Seite im Root:
+
+```bash
+wssg new page about
+```
+
+`wssg new page` und `wssg new section` verwenden standardmäßig den Prozessor `markdown`. Mit `-p` / `--processor` kann ein anderer Prozessor gesetzt werden.
+
+Jeder Bereich hat eine eigene `.wssg/section.yaml`:
+
+```yaml
+name: gallery
+title: Gallerie
+processor: markdown
+order: 10
+```
+
+`name` ist der technische Name, `title` erscheint in der Navigation, `processor` gilt als Default für Seiten in diesem Bereich, `order` steuert die Reihenfolge im Menü. Der angezeigte Bereichsname kommt aus `title` in dieser Datei.
 
 # Programmparameter
 
-# Site Einstellungen
+Globale Flags, gültig für alle Befehle:
 
-In der Datei .wssg/siteconfig.yaml werden die Einstellungen der gesamten Website verwaltet. 
+| Flag | Bedeutung |
+| --- | --- |
+| `-r`, `--root` | Site-Root, Default `./` |
+| `-v`, `--verbose` | ausführliche Ausgabe |
+| `-h`, `--help` | Hilfe zum aktuellen Befehl |
+
+## Befehle
+
+| Befehl | Bedeutung |
+| --- | --- |
+| `wssg init <name>` | neue Site anlegen |
+| `wssg generate` | Site nach `.wssg/output` erzeugen |
+| `wssg serve` | Site erzeugen, beobachten und auf Port 8080 ausliefern |
+| `wssg new section <name>` | neuen Bereich anlegen |
+| `wssg new page [name]` | neue Markdown-Seite anlegen |
+| `wssg version` | Version anzeigen |
+| `wssg help` | Hilfe anzeigen |
+
+## Flags der Befehle
+
+| Befehl | Flag | Bedeutung |
+| --- | --- | --- |
+| `init` | `-f`, `--force` | vorhandenes Verzeichnis verwenden, Konfiguration kann überschrieben werden |
+| `generate`, `serve` | `-f`, `--force` | auch unveränderte Ausgaben neu schreiben, Galerie-Thumbnails neu erzeugen |
+| `generate`, `serve` | `-c`, `--clear` | Ausgabeverzeichnis vor dem Lauf löschen |
+| `new section`, `new page` | `-f`, `--force` | vorhandene Seite oder vorhandenen Bereich überschreiben |
+| `new section`, `new page` | `-p`, `--processor` | Prozessor, Default `markdown` |
+
+Beispiele:
+
+```bash
+wssg generate -c
+wssg serve -r ./example
+wssg new section -p gallery fotos
+wssg new page -p markdown fotos/info
+```
+
+# Site-Einstellungen
+
+In der Datei `.wssg/siteconfig.yaml` stehen die Einstellungen der gesamten Website.
 
 ```yaml
 baseurl: design_sauber.com
@@ -73,46 +167,59 @@ keywords: tutorial basic static website
 language: de
 font: Tahoma, Verdana, sans-serif
 webcontact:
- url: mailto:info@example.com
- title: info@example.com
+  url: mailto:info@example.com
+  title: info@example.com
 socialmedia:
- facebook:
-  title: FB
-  icon: /images/social_fb.png
-  url: https://www.facebook.com/wilfried.klaas/
- youtube:
-  title: YT
-  icon: /images/social_yt.png
-  url: https://www.youtube.com/channel/UCg5ZpZJGuLgz4maETfUc9EA
+  facebook:
+    title: FB
+    icon: /images/social_fb.png
+    url: https://www.facebook.com/wilfried.klaas/
+  youtube:
+    title: YT
+    icon: /images/social_yt.png
+    url: https://www.youtube.com/channel/UCg5ZpZJGuLgz4maETfUc9EA
 cookiebanner:
- enabled: true
- text: ''
+  enabled: true
+  text: ''
 ```
 
-Die Eigenschaften sind eigentlich selbsterklärend. Alle Eigenschaften stehen auf jeder Seite zur Verfügung und können auch von jeder Seite überschrieben werden. Zusätzlich sind diese auch unter dem Bereich "site" (nicht überschreibbar) zugreifbar.
+Die festen Felder sind `baseurl`, `title`, `description`, `keywords` und `language`. Alle weiteren Schlüssel landen in den User Properties. Im Template greift man auf die Site-Werte so zu:
 
-# Generate Einstellungen
+- `{{.site.Title}}`, `{{.site.Description}}`, `{{.site.Keywords}}`, `{{.site.Language}}`, `{{.site.BaseURL}}`
+- `{{.site.UserProperties.font}}`, `{{.site.UserProperties.webcontact.url}}`, `{{.site.UserProperties.socialmedia}}`
 
-In `.wssg/generate.yaml` steuert `basepath` den URL-Prefix, wenn die Seite nicht im Root der Domain liegt.
+Die User Properties gelten auch als Defaults für Bereiche und Seiten. Eine Seite kann solche Werte im Frontmatter überschreiben, zum Beispiel `font`. Die Werte unter `site` bleiben die ursprünglichen Site-Einstellungen.
+
+`baseurl` steht in der Konfiguration und in den Seitenmakros. Das Standardlayout verwendet dieses Feld derzeit nicht für Links.
+
+## Cookiebanner
+
+Mit `cookiebanner` kann ein Banner aktiviert werden. Im Standard ist er abgeschaltet. Ist er aktiv und `text` leer, setzt wssg einen Standardtext. Der Banner kommt über `{{.cbanner}}` ins Layout und erscheint auf jeder Seite, bis der Besucher ihn bestätigt.
+
+Details stehen in der [FAQ](#gibt-es-cookies-und-einen-cookiebanner).
+
+# Generate-Einstellungen
+
+In `.wssg/generate.yaml` stehen Ausgabeordner und URL-Prefix.
 
 ```yaml
 output: ./.wssg/output
 basepath: /
 ```
 
-`basepath` darf fehlen. Dann gilt `/`. Für eine Auslieferung unter `https://example.com/demo/` setzt man `basepath: /demo/`. wssg ergänzt fehlende führende und abschließende Schrägstriche. Die erzeugten Navigationslinks, der lokale Server und `{{sitePath "/index.html"}}` im Layout verwenden diesen Prefix. Relative Links wie Gallery-Bilder bleiben unverändert.
+`output` ist der Zielordner relativ zum Site-Root. Fehlt der Wert, gilt `./.wssg/output`.
+
+`basepath` darf fehlen. Dann gilt `/`. Für eine Auslieferung unter `https://example.com/demo/` setzt man `basepath: /demo/`. wssg ergänzt fehlende führende und abschließende Schrägstriche. Die erzeugten Navigationslinks, der lokale Server und `{{sitePath "/index.html"}}` im Layout verwenden diesen Prefix. Relative Links wie Galerie-Bilder bleiben unverändert.
 
 `{{sitePath "/images/logo.png"}}` setzt absolute Site-Pfade auf den Basepath. Externe URLs und `mailto:` bleiben unverändert.
 
-### Besonderheiten
-
-`cookiebanner:` Mit dem cookiebanner kann eine Cookiebanner aktiviert werden. Der angegebene Text wird dann automatisch beim 1. Aufruf der Startseite eingeblendet.
+Im Example steht zusätzlich ein Block `procmime`. Der Generator wertet diesen Block derzeit nicht aus. Welcher Prozessor läuft, kommt aus dem Frontmatter der Seite oder aus `processor` in der `section.yaml`. Fehlen beide Angaben, gilt `markdown`.
 
 # Seitenaufbau
 
 ## Frontmatter für Markdown
 
-Die Markdown-Dateien sollten vor dem Inhalt mit einem Frontmatter Bereich starten. Dieser startet am Anfang der Datei mit `---` und endet ebenfalls mit `---`. Dazwischen steht ein Bereich mit Optionen für die aktuelle Seite im yaml Format:
+Die Markdown-Dateien sollten vor dem Inhalt mit einem Frontmatter-Bereich starten. Dieser beginnt am Anfang der Datei mit `---` und endet ebenfalls mit `---`. Dazwischen stehen Optionen für die aktuelle Seite im YAML-Format:
 
 ```yaml
 ---
@@ -123,69 +230,84 @@ order: 10
 ---
 ```
 
-`name`: technischer Name der Seite. Dieser wird u.a. für die Referenzierung und für die Html-Generierung verwendet. Erlaubt sind folgende Zeichen: `a-z,0-9,-,_` Die Namen in einem Bereich sollten alle unterschiedlich sein. Am einfachsten kann man das machen, indem man als Namen einfach den Dateinamen ohne .md verwendet.
+`name`: technischer Name der Seite. Daraus entsteht der HTML-Dateiname, zum Beispiel `about.md` mit `name: about` zu `about.html`. Üblich sind `a-z`, `0-9`, `-` und `_`. Die Namen in einem Bereich sollten eindeutig sein. Am einfachsten entspricht `name` dem Dateinamen ohne `.md`.
 
-`processor`: Der Prozessor steht für den zu verwendenden Generierungsprozessor.  
+`processor`: der Prozessor für diese Seite. Fehlt die Angabe, gilt der Prozessor der Section, sonst `markdown`.
 
-`title`: Der Seitentitel für die Anzeige z.B. in Menüs. Hier können auch Sonderzeichen verwendet werden.
+`title`: Seitentitel für die Anzeige, zum Beispiel in Menüs. Hier sind auch Sonderzeichen erlaubt.
 
-`order`: steht für die Sortierungsfolge. Beim Abruf aller Seiten über {{ range .pages}} werden die Seiten nach dieser Reihenfolge aufsteigend sortiert. Der absolute Wert spielt keine Rolle, d.h. es muss nicht 0,1,2 verwendet werden. Um nachträglich Seiten einzufügen kann man auch 10 , 20, 30 für den Start benutzen. So kann man später neue Seite bei 15, 25 usw. einfügen.
+`order`: Sortierung der Seiten eines Bereichs. `{{range .pages}}` liefert die Seiten aufsteigend nach diesem Wert. Der absolute Wert spielt keine Rolle. Mit 10, 20, 30 bleibt Platz, später 15 oder 25 einzufügen.
 
-Es können weitere Parameter angegeben werden, die von den jeweiligen layout/Plugin/Prozessor definiert werden.  Oder auch nur von der eigenen Seite als Makros verwendet werden.
+Weitere Parameter dürfen im Frontmatter stehen. Prozessoren lesen ihre eigenen Schlüssel, das Layout und die Seite können sie als Makros verwenden. `about.md` im Example setzt zum Beispiel ein eigenes `font`.
+
+HTML-Dateien nutzen den Prozessor der Section. Ein Frontmatter-Block in einer HTML-Datei würde beim Prozessor `plain` oder `html` mit im Body erscheinen.
 
 ## Variablen/Makros für eine Seite
 
-`{{.body}}` ergibt den konvertierten Text aus der Markdown Datei.
+Die Templates nutzen Go-Templates. Groß- und Kleinschreibung ist verbindlich.
 
-`{{.site.#}}` sind die Einstellungen für die gesamte Website. Hier stehen 1:1 alle Einstellungen aus der `siteconfig.yaml`. Beispielsweise  
+`{{.body}}` ist der vom Prozessor erzeugte Seiteninhalt.
 
-`{{.site.Language}}` ergibt z.B. die Sprache oder 
+`{{.title}}` und `{{.name}}` sind Titel und Name der aktuellen Seite. Dieselben Werte stehen auch als `{{.page.Title}}` und `{{.page.Name}}`.
 
-`{{.site.Title}}` den Webseitentitel. Ebenso funktionieren `{{.site.Description}}` und `{{.site.Keywords}}`
+`{{.site.Title}}`, `{{.site.Description}}`, `{{.site.Keywords}}`, `{{.site.Language}}` und `{{.site.BaseURL}}` kommen aus `siteconfig.yaml`.
 
-Unter `{{.site.Userproperties}}` stehen alle unbekannten Parameter zur Verfügung. Diese können von dem HTML Template verwendet werden. Als Beispiel dient der `font` Parameter. Will man also den in der Seitenkonfiguration angegeben Font verwenden, gelingt das mit `{{.site.UserProperties.font}}`. Diese Userproperties werden auch als Defaults für Bereiche- und Seitenkonfigurationen verwendet. Weitere bereits definierte Userproperties: `socialmedia` oder `webcontact`
+Unter `{{.site.UserProperties}}` stehen alle zusätzlichen Site-Schlüssel. Den Font aus der Site-Konfiguration setzt man mit `{{.site.UserProperties.font}}`. Weitere übliche User Properties sind `socialmedia`, `webcontact` und `cookiebanner`. Auf Seitenebene stehen User Properties auch direkt zur Verfügung, zum Beispiel `{{.font}}`.
 
-Für die aktuelle Seite sind folgende Variablen definiert:
+Für die aktuelle Seite:
 
-`{{.page.URLPath}}` der relative Pfad der Seite
+- `{{.page.URLPath}}` URL der Seite inklusive Basepath
+- `{{.page.Name}}` Name der Seite
+- `{{.page.Path}}` Pfad der Quelldatei
+- `{{.page.Title}}` Titel der Seite
 
-`{{.page.Name}}` der Name der Seite
+Für den aktuellen Bereich:
 
-`{{.page.Path}}` der Pfad auf die Ursprungsdatei 
+- `{{.section.name}}`
+- `{{.section.title}}`
+- `{{.section.processor}}`
 
-`{{.page.Title}}` der Titel der Seite
+`{{range .pages}} ... {{end}}` läuft über alle Seiten des aktuellen Bereichs. Innerhalb der Schleife gelten:
 
- `{{range .pages}} ... {{end}}` kann über alle Seiten eines Bereiches iteriert werden. Innerhalb sind dann folgende Punkt Variablen definiert und verweisen auf die jeweilige Seite:
+- `{{.URLPath}}`
+- `{{.Name}}`
+- `{{.Path}}`
+- `{{.Title}}`
 
-`{{.URLPath}}` der relative Pfad der Seite
+`{{range $id, $el := .sections}} ... {{end}}` läuft über alle Bereiche. Dort gelten `{{.URLPath}}`, `{{.Name}}` und `{{.Title}}`. Die URL eines Bereichs zeigt auf dessen Ordner, zum Beispiel `/gallery/`.
 
-`{{.Name}}` der Name der Seite
+Weitere Layout-Makros:
 
-`{{.Path}}` der Pfad auf die Ursprungsdatei 
+- `{{.style}}` CSS vom Prozessor, etwa bei Galerien
+- `{{.script}}` optionales Script vom Prozessor
+- `{{.cbanner}}` Cookiebanner, falls aktiv
+- `{{sitePath "/index.html"}}` Pfad mit Basepath
 
-`{{.Title}}` der Titel der Seite
+Das Standardlayout blendet die Seitenliste eines Bereichs nur ein, wenn der Bereich mehr als eine Seite hat.
 
-`{{range $id, $el := .sections}} ... {{end}}` kann über alle Bereiche iteriert werden. Auch hier sind die gleichen Makros wie bei den Seiten möglich.
+# Prozessoren
 
-# Prozesoren
+Der Default-Prozessor ist `markdown`. `wssg init`, `wssg new page` und `wssg new section` verwenden ihn, solange `-p` fehlt.
 
 ## Markdown
 
-Markdown ist ein Prozessor, der MD Dateien in HTML verwandelt. Dabei werden automatisch die o.g. Makros berücksichtigt. 
+`markdown` wandelt Markdown in HTML um. Makros im Markdown werden ausgewertet, danach landet das Ergebnis als `{{.body}}` im Layout.
 
-## Plain
+## Plain und HTML
 
-Beim plain Prozessor wird der Seiteninhalt ohne Prozessor direkt als HTML interpretiert. Makros werden jedoch ausgewertet, die Seite aber nicht weiter verarbeitet. Dieser Prozessor ist als Default gesetzt.
+`plain` und `html` übernehmen den Dateiinhalt unverändert als HTML. Ein Frontmatter-Block in der Datei landet damit ebenfalls im Body. Die HTML-Seiten im Example haben deshalb kein Frontmatter. Makros im Inhalt wertet das Layout aus. Beide Prozessoren verhalten sich gleich. Im Example nutzt der Bereich `html` den Prozessor `plain`, der Bereich `contact` den Prozessor `html`.
+
+Für HTML-Seiten muss die Section oder die Datei einen dieser beiden Prozessoren setzen. Sonst liefe die `.html`-Datei durch den Markdown-Prozessor.
 
 ## Gallery
 
-Wird ein Prozessor `gallery` gesetzt, wird eine Bildgallery generiert. Folgende Frontmatter Parameter werden zusätzlich verwendet:
+Mit dem Prozessor `gallery` entsteht eine Bildergalerie. Zusätzliche Frontmatter-Parameter:
 
 ```yaml
 ---
 name: 'index'
 processor: 'gallery'
-title: 'index'
+title: 'Gallerie'
 images: 'images'
 thumbswidth: 200
 crop: true
@@ -193,148 +315,181 @@ fluid: false
 imageproperties: [description, tags]
 imagecontainer: '{{`{{.images}}`}}'
 imageentry: '<div style="display: inline-block;overflow: hidden;width:200px;height:280px;padding: 5px 5px 5px 5px;"><a href="{{`{{.source}}`}}"><img src="{{`{{.thumbnail}}`}}" alt="{{`{{.name}}`}}"><p style="margin-top: 8px;">{{`{{.name}}`}}<br/>Beschreibung: {{`{{.description}}`}}<br/>Größe: {{`{{.size}}`}}</p></a></div><br/>'
-style: 'ownstyle'
----
-imagelist: [kumpan-electric, balazs-ketyi, ryan-ancill, theme-photos, brad-neathery, budka-damdinsuren, faizur-rehman, glenn-carstens-peters, kelly-sikkema ]
+style: ''
+imagelist: [kumpan-electric, balazs-ketyi, ryan-ancill]
 listonly: true
 ---
 ```
 
-`images`: gibt das Verzeichnis an, wo die zu verarbeitenden Bilddaten liegen. Es kann nur ein Ordner angegeben werden. Alle Bilddaten darin werden dann verarbeitet. Als Bilder werden Dateien mit folgenden Endungen betrachtet: `*.jpeg, *.jpg, *.bmp, *.png` Der Bildordner kann irgendwo auf deiner Festplatte liegen. Die verwendeten Bilder werden dann automatisch kopiert.
+`images`: Ordner mit den Bildern. Relative Angaben gelten vom Ordner der Galerieseite. Absolute Pfade dürfen irgendwo auf der Festplatte liegen. Es wird genau ein Ordner gelesen, ohne weitere Unterordner. Berücksichtigt werden `*.jpeg`, `*.jpg`, `*.bmp` und `*.png`. Dateien mit führendem `.` oder `_` bleiben außen vor. Die verwendeten Bilder kopiert der Prozessor nach `output/<bereich>/images/<seitenname>/`.
 
-`thumbswidth`: ist die Breite der Thumbs, die von dem Prozessor automatisch generiert werden.
+`thumbswidth`: Breite der automatisch erzeugten Thumbnails. Default ist 100.
 
-`crop`: mit der boolschen Ausdruck crop kann man die Thumbnails entsprechend ihrer Breite abschneiden. Bei `false` bleibt bei den Thumbs das Seitenverhältnis erhalten, `true` erzeugt quadratische Thumbnails der Breite `thumbswidth`. 
+`crop`: bei `true` entstehen quadratische Thumbnails der Breite `thumbswidth`. Bei `false` bleibt das Seitenverhältnis erhalten.
 
-`fluid`: Mit fluid wird eine fluide Gallery erzeugt. Diese hat 3 Spalten. Zusätzlich wird bei kleineren Displays auf eine einspaltige Anzeige umgeschaltet. Ein optimaler Imageentry für die fluide Gallery wäre folgender:
+`fluid`: erzeugt eine Galerie mit 3 Spalten. Unter 700 Pixel Breite wird daraus eine Spalte. Ein passendes `imageentry` für die fluide Galerie:
 
 ```yaml
-imageentry: '<div style="display: inline-block;overflow: hidden;width:{{`{{.thumbswidth}}`}}px;padding: 5px 5px 5px 5px;"><a href="{{`{{.source}}`}}" target="_blank"><img loading="lazy" src="{{`{{.thumbnail}}`}}" alt="{{`{{.name}}`}}"><span>{{{{.name}}}}<br/>Beschreibung: {{{{.description}}}}<br/>Größe: {{{{.size}}}}</span></a></div><br/>'
+imageentry: '<div style="display: inline-block;overflow: hidden;width:{{`{{.thumbswidth}}`}}px;padding: 5px 5px 5px 5px;"><a href="{{`{{.source}}`}}" target="_blank"><img loading="lazy" src="{{`{{.thumbnail}}`}}" alt="{{`{{.name}}`}}"><span>{{`{{.name}}`}}<br/>Beschreibung: {{`{{.description}}`}}<br/>Größe: {{`{{.size}}`}}</span></a></div>'
 ```
 
-`imageproperties`: Hier kann man optional eine Liste zusätzlicher Bildeigenschaften hinterlegen. Bei der Generierung wird dann im Seitenordner eine Datei `_<seitenname>.props` angelegt. Diese enthält pro Bild dann die entsprechenden Eigenschaften. Die Datei wird automatisch generiert, wenn diese noch nicht vorhanden ist. Werden neue Bilder dem Ordner hinzugefügt, müssen diese per Hand in die Datei eingefügt werden. 
+`imageproperties`: optionale Liste zusätzlicher Bildeigenschaften. Beim ersten Lauf entsteht im Seitenordner die Datei `_<seitenname>.props`. Neue Bilder trägt man dort von Hand nach, solange die Datei schon existiert.
 
 ```yaml
 balazs-ketyi:
-    description: Monitor
-    tags: Monitor, Arbeitsplatz
+  description: Monitor
+  tags: Monitor, Arbeitsplatz
 brad-neathery:
-    description: Mann übt Schrift
-    tags: Schreiben, Kamera, Laptop
-budka-damdinsuren:
-    description: Apple Monitor
-    tags: Apple, Monitor
-faizur-rehman:
-    description: Arbeitsplatz
-    tags: Arbeitsplatz
-...
+  description: Mann übt Schrift
+  tags: Schreiben, Kamera, Laptop
 ```
 
-Die Eigenschaften können dann im `imageentry` als Makros benutzt werden. 
+Die Eigenschaften stehen im `imageentry` als Makros zur Verfügung.
 
-`imagecontainer`: (Optional) Hier kann man seinen eigenen Container um die Bilderliste definieren. An die Position des Macros `.images` kommt dann die Bilderliste.
+`imagecontainer`: optionaler HTML-Rahmen um die Bilderliste. An die Stelle von `.images` kommt die Liste.
 
-`imageentry`: (Optional) Hier steht das HTML Template, welches ein einzelnes Bild darstellt. Ist das Feld leer oder nicht vorhanden wird der Default benutzt. D.h. für jedes Bild wird zusätzlich zum Thumbnail auch der Name und die Liste von Properties generiert. Anschauen kann man sich den Default im Beispiel auf der Fluidgallerie.
+`imageentry`: optionales HTML-Template für ein einzelnes Bild. Fehlt der Wert, zeigt der Default Thumbnail, Dateiname und die konfigurierten Properties.
 
-Bitte beachte: für jedes Bild wird dieses Template einmal generiert. Dabei werden auch wieder die typischen Ersetzungen gemacht. `{{.title}}` würde also auch hier den Seitentitel einfügen. Um auf die Eigenschaften der Datei zugreifen zu können, müssen diese zus. gekennzeichnet werden. Dazu dient der folgende Ausdruck:
+Für jedes Bild wird dieses Template einmal verarbeitet. `{{.title}}` wäre hier weiter der Seitentitel. Bildfelder brauchen die verzögerte Schreibweise:
 
 ```
 {{`{{.<keyname>}}`}}
 ```
 
-keyname kann folgende Eigenschaften verwenden
+`keyname` kann sein:
 
-`.source`: ergibt den relativen Pfad/Namen der Quelldatei (inkl. Unterordner)
-`.thumbnail`: ergibt den relativen Pfad/Namen der Thumbnaildatei (inkl. Unterordner)
-`.name`: ergibt den Dateinamen ohne Pfad und Endung
-`.size`: ist die vom Menschen lesbare Dateigröße: 10KiB oder 12MiB...
-`.sizebytes`: ist die Dateigröße in Bytes
+- `.source`: relativer Pfad der kopierten Bilddatei
+- `.thumbnail`: relativer Pfad des Thumbnails
+- `.name`: Dateiname ohne Pfad und Endung
+- `.size`: lesbare Dateigröße, zum Beispiel `10.0 KiB`
+- `.sizebytes`: Dateigröße in Bytes
+- `.thumbswidth`: gesetzte Thumbnail-Breite
+- dazu die Schlüssel aus `imageproperties`
 
-Die aufbereitete Bilderliste wird dann an die Stelle `{{.images}}` der MD Datei eingefügt.
+Die fertige Bilderliste steht in der Markdown-Datei unter `{{.images}}`.
 
-`style`: Hier kann man seine eigenen CSS Style definieren. Dieser wird anstatt des Defaults geladen. 
+`style`: eigenes CSS. Es ersetzt das CSS des Galerie-Prozessors. Die fluide Galerie bringt ein 3-Spalten-CSS mit. Die einfache Galerie liefert von sich aus kein Extra-CSS.
 
-`imagelist:` enthält eine Liste der Dateinamen (ohne Endung). In dieser Reihenfolge werden die Bilder dann angeordnet. Zusätzliche Bilder werden dahinter hinzugefügt, falls `listonly` nicht vorhanden oder auf false gesetzt wurde.
+`imagelist`: Dateinamen ohne Endung. In dieser Reihenfolge erscheinen die Bilder. Weitere Bilder folgen danach, außer `listonly` ist `true`.
 
-`listonly:` es werden nur die Images, die in `imagelist` stehen, verwendet. Weitere Images in dem Quellordner werden für diese Galerie ignoriert.
+`listonly`: nur Bilder aus `imagelist` verwenden.
+
+Eine neue Galerie legt man so an:
+
+```bash
+wssg new section -p gallery fotos
+```
+
+Die erzeugte `index.md` enthält bereits ein Galerie-Frontmatter. Der Bildordner `images` muss daneben liegen oder im Frontmatter angepasst werden.
 
 ## Blog
 
-Um einen Blog zu erzeugen, wird der Blog Prozessor verwendet. Zunächst muss ein Bereich mit dem Blog Prozessor erzeugt werden.
+Für einen Blog wird zuerst ein Bereich mit dem Blog-Prozessor erzeugt:
 
-`wssg new section -p blog MyBlog`
+```bash
+wssg new section -p blog MyBlog
+```
 
-erzeugt einen neuen Bereich `MyBlog`. Die neue `index.md` in dem Verzeichnis MyBlog ist dann der Container für die verschiedenen Einträge. Folgende Einstellungen findet man in der Datei (Frontmatter yaml)
+Die `index.md` in `MyBlog` ist die Übersicht der Einträge. Typisches Frontmatter:
 
 ```yaml
 name: 'index'
 processor: 'blog'
-title: 'index'
+title: 'News'
 pagination: 3
-order: 'asc' #oder 'desc'
-entrytemplate: '.content'
+order: 'desc'
+entrytemplate: '{{`{{.content}}`}}'
 ```
 
-`name, processor` und `title` kennen wir zwar schon, aber hier werden die Einträge nur für die interne verarbeitung genutzt. D.h. konkret bei diesem Blogprozessor muss die Einstiegsseite `index` heißen. Also den Namen hier nicht ändern. Den Namen der Sektion kann man in der `.wssg/section.yaml` ändern. `pagination` gibt an wie viele Blogeinträge es pro Seite gibt. Jeder Blogeintrag ist eine eigene Markdown-Datei. Die Reihgenfolge ist automatisch nach Erzeugungsdatum absteigend sortiert, wenn `order` nicht angegeben wird. Bei `order: 'asc'` wird automatisch nach Erzeugungsdatum aufsteigend sortiert, also das älteste zuerst. mit entrytemplate kann man zusätzlich das Format jedes einzelnen Eintrages modifizieren. 
+Beim Blog muss die Einstiegsseite `index` heißen. `name` in der `index.md` bleibt deshalb `index`. Den sichtbaren Bereichsnamen setzt man in `.wssg/section.yaml` über `title`.
 
-Beispielsweise würde:
+`pagination` ist die Zahl der Einträge pro Seite. Fehlt der Wert, gilt 1. `order` sortiert nach Erzeugungsdatum: Default und `desc` zeigen den neuesten Eintrag zuerst, `asc` den ältesten zuerst. Jeder Eintrag ist eine eigene Markdown-Datei.
+
+`entrytemplate` formatiert einen einzelnen Eintrag. Ohne Angabe gilt `{{.content}}`.
+
+Beispiel für einen Wechsel aus Bild und Text:
 
 ```yaml
 entrytemplate: '<div><table><tr><td>{{`{{if .entryeven}}`}}<img src="{{`{{.image}}`}}" height="300"/></td><td>{{`{{.content}}`}}{{`{{else}}`}}{{`{{.content}}`}}</td><td><img src="{{`{{.image}}`}}" height="300"/>{{`{{end}}`}}</td></tr></table></div>'
 ```
 
-einen Wechselblog erzeugen. D.h. es gibt pro Blog 2 Einträge, `.content` ist der tatsächliche Text und `.image` wurde einfach im FM des Blobeintrages hinzugefügt und enthält einen Link zu einem Bild.
-`.entryeven` wird vom Blogprozessor erzeugt und ist `true`, wenn eine gerade Seite gerendert werden soll. 
-`.entrynumber` ist die laufende Nummer des Blogs und kann ebenfalls verwendet werden.
+`.content` ist der HTML-Text des Eintrags. `.image` kommt aus dem Frontmatter der Blog-Datei. `.entryeven` ist `true` beim ersten, dritten, fünften Eintrag, weil der Index bei 0 beginnt und gerade Indizes even sind. `.entrynumber` ist dieser laufende Index.
 
-Nun wird bei geraden Einträgen links das Bild und rechts der Text erzeugt. Bei ungeraden Einträgen genau anders herum.
+Die doppelte `{{ }}`-Syntax kommt daher, dass das Template zweimal verarbeitet wird: zuerst mit Site- und Seitenwerten, danach noch einmal pro Blogeintrag.
 
-Und nochmal, wundert euch nicht über die doppelte `{{ }}` Syntax. Dieses Template wird 2x verarbeitet. Einmal wenn die Seite startet, um z.B. Titel, Description oder andere Dinge aus der zentralen Konfiguration oder der Seitenkonfiguration zu benutzen. Pro Blogeintrag wird das Template dann nochmal verarbeitet, um die eintragspezifischen Dinge einzusetzen.  
+Die `index.md` selbst steuert die Übersicht. Das Example nutzt dafür:
 
-Einen neuen Eintrag erzeugt man mit 
+```markdown
+{{if .prevPage}} <a href="{{.prevPage}}">zurück</a>{{end}} {{if .nextPage}} <a href="{{.nextPage}}">nächste Seite</a>{{end}} ({{.entryCount}} Einträge)
 
-`wssg new page -p blog MyBlog/Blog1`
+{{.blogentries}}
 
-Der neue Blog Eintrag hat nun den Namen Blog1 und kann mit der Datei blog1.md editiert werden. 
+{{.actualPage}}/{{.pageCount}}
+```
 
-Auch hier gibt es etwas Frontmatter yaml:
+- `{{.blogentries}}` die Einträge der aktuellen Übersichtsseite
+- `{{.prevPage}}` / `{{.nextPage}}` Dateinamen wie `index.html` oder `page2.html`
+- `{{.actualPage}}` aktuelle Übersichtsseite, beginnend bei 1
+- `{{.pageCount}}` Anzahl der Übersichtsseiten
+- `{{.entryCount}}` Anzahl aller Einträge
+
+Einen neuen Eintrag erzeugt man mit:
+
+```bash
+wssg new page -p blog MyBlog/Blog1
+```
+
+Daraus entsteht `MyBlog/Blog1.md`. Frontmatter eines Eintrags:
 
 ```yaml
 created: 2024-02-18T11:35:12.5003594+01:00
-name: 'blog8'
+name: 'Blog1'
 processor: 'blog'
 title: 'Neuer Kunde'
+image: '../images/licht.jpg'
 ```
 
-`created` gibt nur an, wann die Seite erzeugt worden ist. Änderungen wirken sich nicht aus. Zusätzlich wird eine List von Blogeinträgen in der Datei `_content.yaml` gepflegt. Diese enthält den Namen des Eintrags und das Erzeugungsdatum, welches dann auch im Blogeintrag als Makro zur Verfügung steht. 
+`created` im Frontmatter ist nur ein Hinweis. Sortierung und das Makro `.created` kommen aus `_content.yaml`. Diese Datei enthält Name und Erzeugungsdatum jedes Eintrags. Zusätzliche Makros für `entrytemplate` gehören ins Frontmatter der jeweiligen Blog-Datei.
 
-Neue Einträge kann man hier belibig machen und z.B. im `entrytemplate` verwenden.
-
-**Hinweis**: will man den Namen des Bereiches ändern, reicht es nicht, den Namen (title) in der index.md zu ändern. Der Name des Bereiches (title) steht in der `.wssg/section.yaml`. 
+Einzelne Blog-Markdown-Dateien erzeugt der Blog-Prozessor nicht als eigene HTML-Seiten. Sichtbar sind nur `index.html` und die paginierten Übersichtsseiten `page1.html`, `page2.html` usw.
 
 # Beispiel
 
-Ein Beispiel für die Vielseitigkeit des `wssg` befindet sich im Verzeichnis `example`. Dieses kann man `wssg generate` oder `wssg serve` verwenden.
+Ein Beispiel liegt im Verzeichnis `example`. Starten vom Repository-Root:
+
+```bash
+wssg serve -r ./example
+```
+
+oder:
+
+```bash
+cd example
+wssg generate
+wssg serve
+```
+
+Im Example sind Startseite, Über-uns-Seite, Galerie, fluide Galerie, Blog, HTML-Bereich und Kontaktseite enthalten.
 
 # FAQ
 
-## Kann ich die verschiedenen Bereich in dem Hauptmenü nach eigenen Kriterien sortieren?
+## Kann ich die Bereiche im Hauptmenü sortieren?
 
-Üblicherweise werden die Bereiche automatisch nach dem Bereichsnamen sortiert. Will man eine andere Sortierung haben, kann man in jedem Bereich in der .wssg/section.yaml den Eintrag order entsprechend setzen. Auch hier spielt der absolute Wert keine Rolle, d.h. es muss nicht 0,1,2 verwendet werden. Um nachträglich Bereiche einzufügen, kann man auch 10 , 20, 30 für den Start benutzen. So kann man später neuer Bereich bei 15, 25 usw. eingefügt werden, ohne das man alle Bereichskonfigurationen ändern muss.
+Ohne `order` sortiert wssg die Bereiche nach Namen. Eine eigene Reihenfolge setzt man in `.wssg/section.yaml` jedes Bereichs mit `order`. Der absolute Wert spielt keine Rolle. Mit 10, 20, 30 bleibt Platz für spätere Bereiche.
 
 ## Gibt es Cookies und einen Cookiebanner?
 
-Wenn du keine speziellen Seitenscripte oder eigenes HTML verwendest, werden keine Cookies auf der Seite verwendet. Nur ein aktivierter Cookiebanner hinterlässt einen Cookie. Im Standard ist ein Cookiebanner integriert, allerdings abgeschaltet (und wird somit nicht im Ergebnis verwendet). Dieser wird aktiviert, wenn man in der .wssg/siteconfig.yaml folgenden Bereich verwendet: (ändern falls schon vorhanden)
+Ohne eigene Skripte oder eigenes HTML setzt die erzeugte Seite keine Cookies. Nur ein aktivierter Cookiebanner hinterlässt einen Cookie. Im Standard ist der Banner eingebaut und abgeschaltet. Aktivieren in `.wssg/siteconfig.yaml`:
 
 ```yaml
 cookiebanner:
- enabled: true
- text: 'Diese Seite verwendet Cookies.'
+  enabled: true
+  text: 'Diese Seite verwendet Cookies.'
 ```
 
-In Text sollte dann ein emhr oder weniger sinnvoller Text stehen. Dieser wird in einem Bereich am Ende der Seite angezeigt. Mehr könnt ihr [hier](https://www.conductor.com/de/academy/glossar/cookies/) dazu finden. Ich verwende im Standard diese kleine Bibliothek zur Verwaltung und Anzeige: https://github.com/dobarkod/cookie-banner (MIT, Copyright (C) 2013-2015 Good Code and Cookie Banner contributors). Der Banner wir nur beim ersten Besuch der Seite angezeigt.
-Wie das genau aussieht, kann im Example angesehen werden. 
-In jeder Seite wird dabei folgendes Template verwendet:
+Der Text erscheint am Ende der Seite. Mehr zum Thema: [Cookies](https://www.conductor.com/de/academy/glossar/cookies/). Für Anzeige und Speichern nutzt wssg [cookie-banner](https://github.com/dobarkod/cookie-banner) (MIT, Copyright (C) 2013-2015 Good Code and Cookie Banner contributors). Der Banner erscheint beim ersten Besuch, bis er bestätigt wird.
+
+In jeder Seite steht dann dieses Template:
 
 ```html
 <script type="text/javascript" id="cookiebanner"
@@ -342,109 +497,108 @@ In jeder Seite wird dabei folgendes Template verwendet:
   data-message="{{.cookiebanner.text}}"></script>
 ```
 
-Möchtest du deinen eigenen Banner verwenden, dann kannst du in der `.wssg/layout.html`  nach dem Makro `{{.cbanner}}`  suchen (am ende der Datei) und dieses mit deinem eigenen Code ersetzen. 
+Einen eigenen Banner setzt man in `.wssg/layout.html`, indem `{{.cbanner}}` durch eigenen Code ersetzt wird.
 
-## Kann ich Bilder in den MD Dateien verwenden?
+## Kann ich Bilder in den Markdown-Dateien verwenden?
 
-Ja aber sicher. Es gibt aber ein paar Regeln zu den Bildern. 
+Ja. Statische Dateien kopiert wssg unverändert nach `output`. Markdown-Bildpfade schreibt der Generator nicht um. Der Pfad in der Markdown-Datei muss deshalb zur Lage der erzeugten HTML-Datei passen.
 
-1. Die Bilder müssen im Seitenordner, da wo alle deine Markdown Dateien liegen. Am besten wäre ein eigener Imageordner für die Bilder.
+Seite im Root, Bild im Ordner `images` des Site-Roots, wie `about.md` im Example:
 
-2. Der Pfad zu den Bildern muss relativ vom Root-Ordner angegeben werden.
-   Beispiel (aus dem Example):  
+```markdown
+![licht](images/licht.jpg)
+```
 
-   ```markdown
-   ![licht](images/licht.jpg)
-   ```
+Seite in einem Bereich, Bild im Site-Root:
+
+```markdown
+![licht](../images/licht.jpg)
+```
+
+Galerie-Bilder verwaltet der Galerie-Prozessor getrennt über den Schlüssel `images`.
 
 ## Kann ich eigene Seiten mit HTML verwenden?
 
-Ja, du kannst HTML Dateien verwenden. Du kannst sogar Makros wie `{{.page.URLPath}}` oder `{{.site.Description}}`.  Im Example unter html (`html/index.html`) findest du mehr dazu.
+Ja. Lege eine `.html`-Datei an und setze in der Section `processor: plain` oder `processor: html`. Makros wie `{{.page.URLPath}}` oder `{{.site.Description}}` funktionieren dort ebenfalls. Im Example zeigen das `html/index.html` und `contact/index.html`.
 
 ## Gibt es auch eine Kontaktseite?
 
-Jein, Im Beispiel gibt es eine Kontaktseite basierend auf https://web3forms.com/. Für eine Kontaktseite werden ja verschiedene Dinge benötigt. Das geht von ganz einfachen mailto- Links: 
+Im Beispiel gibt es eine Kontaktseite auf Basis von [web3forms.com](https://web3forms.com/). Für den Betrieb muss dort ein eigener Access Key eingetragen werden. Einfache Varianten sind `mailto:`-Links:
 
 ```html
-<a href="mailto:name@bla.de">Sende eine E-Mail</a>
+<a href="mailto:name@example.com">Sende eine E-Mail</a>
 ```
 
-, die tatschlich nur einen Mailclient auf dem Rechner des Benutzer benötigt, bis zu komplexen Formularen. Diese brauchen natürlich ein Backend, also einen Server, der die Kontaktanfragen weiter verarbeitet. Es gibt dafür viele Anbieter und dort kann man sich dann meistens eine entsprechende HTML Seite generieren lassen. 
+`mailto:` öffnet den Mailclient des Besuchers. Formulare brauchen ein Backend, das die Anfrage weiterverarbeitet. Viele Anbieter erzeugen dafür eine fertige HTML-Seite.
 
-## Serv meldet Fehler in Galerie, was kann ich tun?
+## Serve meldet einen Fehler in der Galerie, was kann ich tun?
 
-Serv meldet folgender Fehler und die Seite wird nicht aktualisiert.
+Beispiel:
 
 ```text
-2024/02/14 11:26:23 Error: generator: error processing site: &{%!V(string=yaml: line 14: mapping values are not allowed in this context)}
-2024/02/14 11:26:23 Error: server: error generate site: yaml: line 14: mapping values are not allowed in this context
+Error: generator: error processing site: yaml: line 14: mapping values are not allowed in this context
+Error: server: error generate site: yaml: line 14: mapping values are not allowed in this context
 ```
 
-Meistens wird das Problem durch ein Sonderzeichen in einem der Properties ausgelöst.
-
-Hier steht z.B. ein Duppelpunkt in der description.
+Oft steckt ein Sonderzeichen in einem Property, hier ein Doppelpunkt in `description`:
 
 ```yaml
 upl-40:
-    description: Größen: 7x10cm, 12x12cm, 13x15cm, 17x17cm, 27x30cm
-    title: Stoffbeutelchen
+  description: Größen: 7x10cm, 12x12cm, 13x15cm, 17x17cm, 27x30cm
+  title: Stoffbeutelchen
 ```
 
-Lösung ist einfach den ganzen Eintrag in Doppelte Hochkommata setzen.
+Den Wert in Anführungszeichen setzen:
 
 ```yaml
 upl-40:
-    description: "Größen: 7x10cm, 12x12cm, 13x15cm, 17x17cm, 27x30cm"
-    title: Stoffbeutelchen
+  description: "Größen: 7x10cm, 12x12cm, 13x15cm, 17x17cm, 27x30cm"
+  title: Stoffbeutelchen
 ```
 
-## Kann ich den Output Ordner löschen (lassen)?
+## Kann ich den Output-Ordner löschen?
 
-Ja, wenn du gerne mal den Output Ordner löschen und neu generieren möchtest, kannst du natürlich vor dem `wssg generate` den Ordner löschen. Oder du benutzt das `-c (--clear)` Flag. Damit wird sowohl vor dem `generate` wie auch beim `serve` das Ausgabeverzeichnis (Default: `.wssg/output`) einmal gelöscht. 
+Ja. Vor `wssg generate` den Ordner löschen oder `-c` / `--clear` verwenden. Das Flag gilt für `generate` und `serve` und löscht das Ausgabeverzeichnis (Default `.wssg/output`) vor dem Lauf.
 
-Du kannst auch das `output` Verzeichnis während des `wssg serve` löschen. `wssg` wird dann automatisch das `generate` ausführen.
+Während `wssg serve` darf `output` ebenfalls gelöscht werden. wssg erzeugt die Site dann neu.
+
+Nach Änderungen an `siteconfig.yaml` oder `generate.yaml` muss `serve` neu gestartet werden.
 
 ## Kann ich einen eigenen Prozessor bauen?
 
-Mit ein bisschen Programmiererfahrung in Golang kannst du natürlich einen eigenen Prozessor bauen. 
+Mit Go-Erfahrung ja. Zuerst das Projekt forken: [wssg](https://github.com/willie68/wssg).
 
-Als erstes solltest du das Projekt von Github forken. ([wssg](http://github.com/willie68/wssg))
+Prozessoren liegen unter `processors/`, jeder in einem eigenen Unterordner. Am einfachsten `plain` kopieren und umbenennen. In `init()` des Packages wird der Prozessor registriert (`do.ProvideNamedValue`). Damit `init()` läuft, braucht `main.go` im Root einen anonymen Import auf das neue Package. Danach steht der Prozessor unter dem Namen aus `Name()` bereit. Fertige Prozessoren gerne als Pull Request schicken.
 
-Dann kannst du dir deinen Fork auschecken und bearbeiten. Prozessoren liegen im Prozessor Ordner. Jeder Prozessor hat hier einen eigenen Unterordner.  Am einfachsten ist es den Plain Prozessor zu kopieren und entsprechend umzubenennen.  Im `init()` des Package wird dann der Prozessor in dem Dependencies Injection framework registriert. (`do.ProvideNamedValue`) Damit diese Init Funktion auch angesprochen wird, muss in der `main.go` (Root Ordner) noch ein anonymer Import auf dein neues Package gemacht werden.  Ab jetzt steht dein Prozessor mit dem Namen zu Verfügung, den du ihm in der `Name()` Methode mit gegeben hast. Wenn du dann fertig bist, kannst du gerne einen PR stellen, dann kann ich evtl. deinen Prozessor mit in den wssg Standard übernehmen.
+## Wie formatiere ich ein Datum in einem Blogeintrag?
 
-## Wie formatiere ich ein Datum in meiner Sprache in einem Blogeintrag? 
-
-Um das Erzeugungsdatum eine Blogeintrages als Makro zu benutzen dient das `.created` Makro.  Die normale Form ist aber für die Anzeige kaum zu gebrauchen. (  `2024-02-18 11:35:06.7435846 +0100 CET` ) 
-Im Blog Prozessor steht deswegen eine eigene Formatierungsfunktion zur Verfügung. Diese wird folgendermassen benutzt:
+Das Erzeugungsdatum steht als `.created` zur Verfügung. Die Rohform ist für die Anzeige ungeeignet, zum Beispiel `2024-02-18 11:35:06.7435846 +0100 CET`. Der Blog-Prozessor bringt dafür `dtFormat` mit:
 
 ```
 {{ dtFormat .created "Monday, 2.01.06" "de_DE" }}
 ```
 
-`dtFormat` ist der Name der Funktion, dann folgen 3 Parameter.  
-`.created` ist das Feld, was den Datumstempel enthält. 
-`"Monday, 2.01.06"` ist das Layout, wie das Datum als Text dargestellt werden soll. Im Anhang findet man eine kleine Hilfe dazu.
-`"de_DE"` ist das Gebietsschema. Die wichtigsten sind: `"en_US", "en_GB", "de_DE", "fr_FR", "es_ES"`. Weitere Schemata auf Anfrage.
+`dtFormat` erwartet drei Parameter: den Zeitstempel, das Go-Layout und das Gebietsschema. Übliche Schemata sind `"en_US"`, `"en_GB"`, `"de_DE"`, `"fr_FR"`, `"es_ES"`. Eine Hilfe zum Layout steht im Anhang.
 
-## Kann ich aus den Output ein Dockerimage mit HTTP-Server bauen?
+`dtFormat` gilt in den Markdown-Dateien der Blogeinträge.
 
-Aber klar, das ist sogar sehr einfach. Zunächst musst du im .wssg Ordner eine Datei `Dockerfile` mit folgenden Inhalt erstellen. 
+## Kann ich aus dem Output ein Docker-Image mit HTTP-Server bauen?
+
+Ja. Im Ordner `.wssg` eine Datei `Dockerfile` anlegen:
 
 ```dockerfile
 FROM httpd:2.4
 COPY ./output/ /usr/local/apache2/htdocs/
 ```
 
-Ich verwende sehr gerne den Apache httpd Server.
-
-Zu, Erzeugen und starten des Images rufst du dann auf: (mein-image kannst du gerne gegen was anderes tauschen)
+Im Ordner `.wssg` bauen und starten:
 
 ```shell
 docker build -t mein-image-httpd .
 docker run --name mein-image -p 9080:80 -d mein-image-httpd
 ```
 
-Nach dem Build und Startprozess hast du nun einen neuen Container mit deiner Webseite laufen. Diesen kannst du jetzt unter `http://localhost:9080` erreichen.
+Die Site ist danach unter `http://localhost:9080` erreichbar. Bei gesetztem `basepath` müssen Image und Server denselben Prefix bedienen, oder `basepath` bleibt `/`.
 
 # Lizenz
 
@@ -460,7 +614,7 @@ GoReleaser und GitHub Actions:
 
 - Konfiguration: `.goreleaser.yaml`
 - Workflow: `.github/workflows/release.yml`
-- Trigger: Tag `v*` pushen, z. B. `v0.1.21`
+- Trigger: Tag `v*` pushen, zum Beispiel `v0.1.21`
 
 ```bash
 git tag v0.1.21
@@ -469,7 +623,7 @@ git push origin v0.1.21
 
 # Anhang
 
-## Golang Datumsformat
+## Go-Datumsformat
 
 | Go layout | Format | Example  | Description     |
 | --------- | ------ | -------- | --------------- |
