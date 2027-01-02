@@ -2,6 +2,8 @@
 
 Willie's Static Site Generator
 
+Handbuch für die Nutzung von wssg. Hinweise zum Bauen, Testen, Erweitern und Veröffentlichen stehen in [DEVELOPMENT.md](DEVELOPMENT.md).
+
 # Warum?
 
 Darum. Ich finde jeder Programmierer sollte so ein paar Sachen mal programmiert haben. Hello World, Sortieralgorithmus, Datenbank, Website Generator. Letzterer fehlte mir noch.
@@ -32,16 +34,8 @@ Zum Testen, ob alles funktioniert, gib einfach `wssg version` ein. Die Ausgabe e
 
 ## via Go
 
-Außerhalb des Projektverzeichnisses:
-
 ```bash
 go install github.com/willie68/wssg@latest
-```
-
-Im ausgecheckten Repository reicht:
-
-```bash
-go install .
 ```
 
 # Quickstart
@@ -586,9 +580,7 @@ Nach Änderungen an `siteconfig.yaml` oder `generate.yaml` muss `serve` neu gest
 
 ## Kann ich einen eigenen Prozessor bauen?
 
-Mit Go-Erfahrung ja. Zuerst das Projekt forken: [wssg](https://github.com/willie68/wssg).
-
-Prozessoren liegen unter `processors/`, jeder in einem eigenen Unterordner. Am einfachsten `plain` kopieren und umbenennen. In `init()` des Packages wird der Prozessor registriert (`do.ProvideNamedValue`). Damit `init()` läuft, braucht `main.go` im Root einen anonymen Import auf das neue Package. Danach steht der Prozessor unter dem Namen aus `Name()` bereit. Fertige Prozessoren gerne als Pull Request schicken.
+Ja. Die Schritte stehen in [DEVELOPMENT.md](DEVELOPMENT.md#eigenen-prozessor-bauen).
 
 ## Wie formatiere ich ein Datum in einem Blogeintrag?
 
@@ -627,19 +619,6 @@ wssg steht unter der MIT-Lizenz, siehe `LICENSE`.
 Die Lizenztexte der Go-Abhängigkeiten und von cookie-banner liegen in `THIRD_PARTY_LICENSES`. Apache-NOTICE-Texte stehen in `NOTICE`. Release-Archive enthalten diese Dateien.
 
 Die Beispiel-Galeriebilder stammen von Unsplash. Quellen stehen in `example/images/readme.txt`.
-
-# Release
-
-GoReleaser und GitHub Actions:
-
-- Konfiguration: `.goreleaser.yaml`
-- Workflow: `.github/workflows/release.yml`
-- Trigger: Tag `v*` pushen, zum Beispiel `v0.1.22`
-
-```bash
-git tag v0.1.22
-git push origin v0.1.22
-```
 
 # Anhang
 
